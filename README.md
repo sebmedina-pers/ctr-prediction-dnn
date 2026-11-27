@@ -31,16 +31,27 @@ python3 -m venv .venv
 ./.venv/bin/pip install -r requirements.txt
 ```
 
+Then install the project's own code under `src/` as an editable package, so notebooks and tests can import it (e.g. `from data_pipeline import ...`) without `sys.path` hacks:
+
+```bash
+./.venv/bin/pip install -e .
+```
+
+Editable means changes under `src/` take effect without reinstalling. In Jupyter, restart the kernel or use `%load_ext autoreload` + `%autoreload 2` to pick them up.
+
 ## Repo layout
 
 ```text
 ctr-prediction-dnn/
 ├── criteo_advertising_dataset/   # not tracked
 ├── notebooks/
+├── outputs/                      # generated, not tracked
 ├── src/
+│   └── data_pipeline/            # data preparation before the model
 ├── tests/
 ├── README.md
 ├── .gitignore
+├── pyproject.toml
 └── requirements.txt
 ```
 

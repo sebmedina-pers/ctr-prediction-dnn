@@ -14,3 +14,50 @@ dependencies = { file = ["requirements.txt"] }
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+# ---------- Linting & formatting (ruff) ----------
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.format]
+exclude = ["*.ipynb"]  # avoid large diffs in finished notebooks
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes: unused/undefined imports and names
+    "I",    # isort: import ordering
+    "B",    # bugbear: likely bugs (mutable defaults, etc.)
+    "UP",   # pyupgrade: modern syntax (e.g. list[int] over List[int])
+    "SIM",  # simplifications
+    "NPY",  # NumPy-specific rules (e.g. legacy np.random calls)
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Notebooks are exploratory: allow long lines and imports in later cells.
+"*.ipynb" = ["E501", "E402"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["data_pipeline"]
+
+# ---------- Type checking (mypy) ----------
+[tool.mypy]
+python_version = "3.10"
+files = ["src"]
+disallow_untyped_defs = true      # every function needs typed inputs and output
+disallow_incomplete_defs = true
+check_untyped_defs = true
+warn_return_any = true
+warn_unused_ignores = true
+no_implicit_optional = true
+
+[[tool.mypy.overrides]]
+module = ["sklearn.*", "pyarrow.*"]
+ignore_missing_imports = true
+
+# ---------- Tests (pytest) ----------
+[tool.pytest.ini_options]
+testpaths = ["tests"]

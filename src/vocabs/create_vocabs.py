@@ -12,7 +12,7 @@ from data_pipeline.constants import (
     VOCABS_PATH,
 )
 
-Vocab = dict[str, int]
+VocabEntry = dict[str, str | int | float]  # {'key': token, 'value': id, 'count': freq}
 
 
 def load_df_by_split(
@@ -31,8 +31,8 @@ def load_df_by_split(
     return df.reset_index(drop=True)
 
 
-def build_vocab(series: pd.Series, min_freq: float) -> Vocab:
-    """Map each frequent-enough category to an id, most frequent first.
+def build_vocab(series: pd.Series, min_freq: float) -> list[VocabEntry]:
+    """List the frequent-enough categories with their ids, most frequent first.
 
     min_freq < 1 is a share of rows (e.g. 3.5e-5); min_freq >= 1 is an absolute count.
     Ids start at OOV_ID + 1. Missing values are counted as MISSING_TOKEN, so they
@@ -41,28 +41,32 @@ def build_vocab(series: pd.Series, min_freq: float) -> Vocab:
     if min_freq <= 0:
         raise ValueError(f"min_freq must be > 0, got {min_freq}")
 
-    normalize = min_freq < 1
-    freqs = series.fillna(MISSING_TOKEN).value_counts(normalize=normalize)
-    freqs = freqs[freqs >= min_freq]
+    freqs = series.fillna(MISSING_TOKEN).value_counts(normalize=True)
+    threshold = min_freq if min_freq < 1 else min_freq / len(series)
+    freqs = freqs[freqs >= threshold]
 
     # Sort by frequency desc, then by value, so ties get the same ids on every run.
     ordered = sorted(freqs.items(), key=lambda kv: (-kv[1], kv[0]))
-    return {value: idx for idx, (value, _) in enumerate(ordered, start=OOV_ID + 1)}
+    return [
+        {"key": token, "value": idx, "count": float(freq)}
+        for idx, (token, freq) in enumerate(ordered, start=OOV_ID + 1)
+    ]
 
 
-def build_vocabs(df: pd.DataFrame, cat_cols: list[str], min_freq: float) -> dict[str, Vocab]:
-    vocabs = {}
+def build_vocabs(df: pd.DataFrame, cat_cols: list[str], min_freq: float) -> list[dict]:
+    vocabs = []
     for col in cat_cols:
-        vocabs[col] = build_vocab(df[col], min_freq)
+        vocab = build_vocab(df[col], min_freq)
+        vocabs.append({"name": col, "vocab": vocab})
         n_unique = df[col].nunique(dropna=False)
-        print(f"{col}: kept {len(vocabs[col]):,} of {n_unique:,} values")
+        print(f"{col}: kept {len(vocab):,} of {n_unique:,} values")
     return vocabs
 
 
-def save_vocabs(vocabs: dict[str, Vocab], path: Path) -> None:
+def save_vocabs(vocabs: list[dict], path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w") as f:
-        json.dump(vocabs, f, indent=2)  # dicts keep insertion order -> frequency order in the file
+        json.dump(vocabs, f, indent=2)
     print(f"Saved vocabs to {path}")
 
 

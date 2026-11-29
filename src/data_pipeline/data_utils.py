@@ -1,34 +1,30 @@
+from pathlib import Path
+
 import pandas as pd
 
 from data_pipeline.constants import (
-    NUMERIC_COLS,
+    CAT_COLS,
     COLUMNS,
+    LABEL_COL, NUMERIC_COLS,
     TRAIN_FRAC,
     VAL_FRAC
 )
 
 
-def load_dataset(
-    train_path: str,
-    n_rows: int,
-    num_cols: list = NUMERIC_COLS,
-    cols: list = COLUMNS,
-) -> pd.DataFrame:
-
-    dtype = {'label': 'int8', **{c: 'float32' for c in num_cols}}
-
+def load_dataset(train_path: Path, n_rows: int) -> pd.DataFrame:
+    dtype = {
+        LABEL_COL: "int8",
+        **{c: "float32" for c in NUMERIC_COLS},
+        **{c: "string" for c in CAT_COLS},
+    }
     df = pd.read_csv(
         train_path,
-        sep='\t',
+        sep="\t",
         header=None,
-        names=cols,
+        names=COLUMNS,
         nrows=n_rows,
         dtype=dtype,
-        low_memory=False,
     )
-    # print(f"Dataframe shape: {df.shape}")
-    # print(f"Dataframe sample:\n{df.head()}")
-
     return df
 
 

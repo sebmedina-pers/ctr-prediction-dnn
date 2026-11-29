@@ -6,6 +6,7 @@ DATA_DIR = PROJECT_ROOT / "criteo_advertising_dataset"
 TRAIN_PATH = DATA_DIR / "train.txt"
 OUTPUT_DIR = PROJECT_ROOT / "outputs" / "data_pipeline"
 LR_PREDS_PATH = PROJECT_ROOT / "outputs" / "lr_baseline_predictions.csv.gz"
+RAW_DATA_PATH = OUTPUT_DIR / "raw_with_split.parquet"
 
 
 SAMPLE_N = 1_000_000  # first N rows of train.txt (same as LR baseline)

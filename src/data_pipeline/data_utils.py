@@ -5,7 +5,8 @@ import pandas as pd
 from data_pipeline.constants import (
     CAT_COLS,
     COLUMNS,
-    LABEL_COL, NUMERIC_COLS,
+    LABEL_COL,
+    NUMERIC_COLS,
     TRAIN_FRAC,
     VAL_FRAC
 )

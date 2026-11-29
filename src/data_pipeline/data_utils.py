@@ -26,8 +26,8 @@ def load_dataset(
         dtype=dtype,
         low_memory=False,
     )
-    print(f"Dataframe shape: {df.shape}")
-    print(f"Dataframe sample:\n{df.head()}")
+    # print(f"Dataframe shape: {df.shape}")
+    # print(f"Dataframe sample:\n{df.head()}")
 
     return df
 

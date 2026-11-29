@@ -1,0 +1,7 @@
+-r requirements.txt
+
+# Dev tools: linting, formatting, type checking, tests
+ruff
+mypy
+pandas-stubs
+pytest
